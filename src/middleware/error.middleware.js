@@ -7,6 +7,7 @@ export const globalErrorHandling = (error, req, res, next) => {
     const displayErrorMessage = error.message || defaultErrorMessage;
     return res.status(status).json({
         status,
+        extra: error.cause?.extra,
         stack: mood ? undefined : error.stack,
         errorMessage: mood ? status == 500 ? defaultErrorMessage : displayErrorMessage : displayErrorMessage
     })

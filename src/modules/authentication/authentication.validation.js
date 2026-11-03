@@ -1,23 +1,36 @@
 import { z} from 'zod'
+import { generalValidationFeilds } from '../../common/utils/validation.js'
 
-export const login = z.object({
-    email:z.email(),
-    password: z.string().min(8).max(16)
-}).catchall(z.number())
-
-export const signup = login.extend({
-    name:z.string(),
-    phone:z.e164(),
-    confirmPassword: z.string().min(8).max(16)
-}).superRefine((data,ctx)=>{
-    if(data.password!== data.confirmPassword){
-        ctx.addIssue({
-            code:"custom",
-            path:['confirmPassword'],
-            message:"Password mismatch"
-        })
-    }
+export const loginSchema = (lang) => z.object({
+    email: generalValidationFeilds.email(lang),
+    password: generalValidationFeilds.password(lang)
 })
+
+export const login = (lang) => z.object({
+    body: loginSchema(lang),
+    query: z.strictObject({
+        lang: z.enum(['ar','en']).default("ar"),
+        // darkMood:z.coerce.boolean()
+        // darkMood:z.stringbool({
+        //     truthy:["true","1","yes"],
+        //     falsy:["false","0","no"]
+        // })
+    })
+})
+
+export const signup = (lang)=>{
+    return z.object({
+    body:loginSchema(lang).extend({
+    name:generalValidationFeilds.name(lang),
+    phone:generalValidationFeilds.phone(lang),
+    confirmPassword: generalValidationFeilds.password(lang),
+    // gender:z.union([z.literal(GenderEnum.MALE),z.literal(GenderEnum.FEMALE)])
+    gender: generalValidationFeilds.gender(lang)
+}).superRefine((data,ctx)=>{
+    generalValidationFeilds.matchField({original:"password",copy:"confirmPassword",data,ctx,lang})
+})
+})
+}
 
 
 

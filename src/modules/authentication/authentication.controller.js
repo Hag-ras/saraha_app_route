@@ -9,7 +9,7 @@ const router = Router()
 
 router.post('/signup',validation(validators.signup), async (req, res, next)=>{
 
-    const data = await signup(req.validate)
+    const data = await signup(req.validate.body)
     return successResponse({res,status:201,message:"account created successfully!",data})
 })
 router.post('/signup-with-gmail', async (req, res, next)=>{
@@ -18,7 +18,7 @@ router.post('/signup-with-gmail', async (req, res, next)=>{
 })
 
 router.post('/login',validation(validators.login), async(req, res, next)=>{
-    const data = await login(req.validate,`${req.protocol}://${req.host}`)
+    const data = await login(req.validate.body,`${req.protocol}://${req.host}`)
 
     return res.status(200).json({message: "Done", data})
 })

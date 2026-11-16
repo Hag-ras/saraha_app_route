@@ -6,7 +6,7 @@ import { tokenTypeEnum } from "../../common/enum/token.enum.js";
 import { RoleEnum } from "../../common/enum/user.enum.js";
 
 const router = Router()
-
+// noon.com/
 router.get('/',authentication(), async(req, res, next)=>{
     const data = await profile(req.account)
     return successResponse({res,data})

@@ -1,6 +1,6 @@
 import { ConflictException } from "../../common/exceptions/error.exception.js"
 import { findByIdAndUpdate } from "../../common/repository/base.repository.js"
-import { createLoginCredintials } from "../../common/security/token.security.js"
+import { createLoginCredintials, createRevokeToken } from "../../common/security/token.security.js"
 import { ACCESS_TOKEN_EXPIRES_IN} from "../../config.js"
 import { UserModel } from "../../DB/model/user.model.js"
 
@@ -20,5 +20,7 @@ export const rotate = async(payload,user,issuer)=>{
     const differnce = accessExpiresIn-currentTime
     if(differnce>2) throw ConflictException("We can't create new token")
     
-    return await createLoginCredintials({payload:{sub:user._id},issuer})
+    const data = await createLoginCredintials({payload:{sub:user._id},issuer})
+    await createRevokeToken({payload})
+    return data
 }

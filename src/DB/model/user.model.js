@@ -43,6 +43,7 @@ export const userSchema = new mongoose.Schema({
         default:ProviderEnum.SYSTEM,
         enum:Object.values(ProviderEnum)
     },
+    changeCredentialsTime:Date
 
 },
 {

@@ -5,14 +5,29 @@ import { globalErrorHandling } from './middleware/index.js'
 import { authenticationController, messageController, userController} from './modules/index.js'
 import express from 'express'
 import cors from 'cors'
+// import { client } from './DB/redis.connection.js'
+import { set, get, exists,update, keys, del } from './common/services/index.js'
 const app = express()
 
-app.use(cors())
-
-
-
-bootStrapDB(app)
 app.use(cors(), express.json())
+
+await bootStrapDB(app)
+
+// client.set("name", "Ahmed", {expiration:{type:'EX',value:22}})
+// client.set("name", "Ahmed", {EX:25})
+
+
+await set({key:"userName",value:"Mohamed", ttl:50})
+await set({key:"userGender",value:{type:"male"}})
+
+await del({key:await keys({prefix:'user'}) })
+
+console.log(await keys({prefix:'user'}));
+
+
+
+
+
 
 
 

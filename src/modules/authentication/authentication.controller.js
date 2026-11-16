@@ -1,9 +1,12 @@
 import {Router} from 'express'
-import { signup, login, signupWithGmail } from './authentication.service.js'
+import { signup, login, signupWithGmail, logout } from './authentication.service.js'
 import { successResponse } from '../../common/utils/succuess.response.js'
 import * as validators from './authentication.validation.js'
 import { BadRequestException } from '../../common/exceptions/error.exception.js'
 import { validation } from '../../middleware/validation.middleware.js'
+import { userSchema } from '../../DB/model/user.model.js'
+import { auth } from 'google-auth-library'
+import { authentication } from '../../middleware/authentication.middleware.js'
 
 const router = Router()
 
@@ -19,6 +22,11 @@ router.post('/signup-with-gmail', async (req, res, next)=>{
 
 router.post('/login',validation(validators.login), async(req, res, next)=>{
     const data = await login(req.validate.body,`${req.protocol}://${req.host}`)
+
+    return res.status(200).json({message: "Done", data})
+})
+router.post('/logout',authentication(), async(req, res, next)=>{
+    const data = await logout(req.payload, req.user, req.body)
 
     return res.status(200).json({message: "Done", data})
 })

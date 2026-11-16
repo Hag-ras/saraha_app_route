@@ -5,6 +5,20 @@ import { findById, findOne } from '../repository/base.repository.js'
 import { UserModel } from '../../DB/model/user.model.js'
 import { tokenTypeEnum } from '../enum/token.enum.js'
 import { RoleEnum } from '../enum/user.enum.js'
+import { randomUUID} from 'node:crypto'
+import { exists, set } from '../services/cache.service.js'
+
+export const userBaseKey = ({userId})=>{
+    return `User::${userId.toString()}`
+}
+
+export const userRevokeBaseTokenKey = ({userId})=>{
+    return `${userBaseKey({userId})}::Revoke_Token::`
+}
+export const userRevokeTokenKey = ({userId, jti})=>{
+    return `${userRevokeBaseTokenKey({userId})}${jti}`
+}
+
 
 export const createToken = async({
     payload={},
@@ -59,19 +73,27 @@ tokenType=tokenTypeEnum.ACCESS
     if(!payload){
         throw BadRequestException("Bad request")
     }
+    if(await exists({key: userRevokeTokenKey({userId:payload.sub, jti:payload.jti})})){
+        throw UnauthorizedException('Expired login credintials')
+    }
 
-    const account = await findById({id:payload.sub,
+    
+    const user = await findById({id:payload.sub,
         model:UserModel
-})
-    if(!account) throw UnauthorizedException({message:'Invalid account'})
+    })
+    if(!user) throw UnauthorizedException({message:'Invalid user'})
+
+    if((user.changeCredentialsTime?.getTime() ?? 0)> payload.iat*1000){
+        throw UnauthorizedException('Expired login Credentials')}
     
 
-    return {account, payload}
+    return {user, payload}
 }
 
 export const createLoginCredintials = async({user,
 options={},issuer})=>{
 const {accessSignature, refreshSignature} = await getTokenSignatures({role:user.role})
+const jwtid = randomUUID()
     const access_token = await createToken({
         payload:{sub: user._id},
         secret:accessSignature,
@@ -79,7 +101,10 @@ const {accessSignature, refreshSignature} = await getTokenSignatures({role:user.
             ...options,
             issuer,
             audience:[user.role],
-             expiresIn:ACCESS_TOKEN_EXPIRES_IN}    
+            expiresIn:ACCESS_TOKEN_EXPIRES_IN,
+            jwtid
+        } 
+
     })
     
     const refresh_token = await createToken({
@@ -89,13 +114,28 @@ const {accessSignature, refreshSignature} = await getTokenSignatures({role:user.
             ...options,
             issuer,
             audience:[user.role],
-            expiresIn:REFRESH_TOKEN_EXPIRES_IN},
+            expiresIn:REFRESH_TOKEN_EXPIRES_IN,
+            jwtid
+        },
     })
     console.log({accessSignature, refreshSignature})
 
     return {access_token, refresh_token}
 }
 
+
+export const createRevokeToken = async({payload}={})=>{
+    const consumedTime = Math.ceil(Date.now()/1000) - payload.iat 
+    const refreshExpiresIn = payload.iat + REFRESH_TOKEN_EXPIRES_IN
+    const ttl = refreshExpiresIn - consumedTime
+    
+    await set({
+        key:revokeTokenKey({userId:payload.sub, jti:payload.jti}),
+        value: payload.jti,
+        ttl})
+
+    return;
+}
 
 export const authBasic = async (payload = {}) => {
     const { email, password } = payload;
@@ -104,23 +144,23 @@ export const authBasic = async (payload = {}) => {
         throw new Error("Missing login credentials", { cause: { status: 400 } });
     }
 
-    const account = await findOne({
+    const user = await findOne({
         filter: { email },
         model: UserModel
     });
 
-    if (!account) throw NotFoundException(`not exist`, { cause: { status: 404 } });
+    if (!user) throw NotFoundException(`not exist`, { cause: { status: 404 } });
 
-    const match = await compare(password, account.password);
+    const match = await compare(password, user.password);
 
     if (!match) throw NotFoundException(`not exist`, { cause: { status: 404 } });
-    if (account.phone) {
+    if (user.phone) {
         try {
-            account.phone = await decryption(account.phone);
+            user.phone = await decryption(user.phone);
         } catch (err) {
             console.error("Failed to decrypt phone:", err.message);
         }
     }
 
-    return account;
+    return user;
 };

@@ -2,12 +2,13 @@ import { BadRequestException, ConflictException, NotFoundException } from "../..
 import { findOne,create } from "../../common/repository/index.js";
 import { decryption, encryption } from "../../common/security/encryption.security.js";
 import { compare, hash } from "../../common/security/hash.security.js";
-import { createLoginCredintials } from "../../common/security/token.security.js";
+import { createLoginCredintials, createRevokeToken, userRevokeBaseTokenKey } from "../../common/security/token.security.js";
 import { WEB_CLIENT_IDS } from "../../config.js";
 import {OAuth2Client} from 'google-auth-library'
 import { UserModel } from "../../DB/model/user.model.js";
-import { model } from "mongoose";
 import { ProviderEnum } from "../../common/enum/user.enum.js";
+import { LogoutEnum } from "../../common/enum/security.enum.js";
+import { del, keys } from "../../common/services/index.js";
 
 
 // payload: {
@@ -128,3 +129,18 @@ export const login = async (payload = {},issuer) => {
 
     return await createLoginCredintials({user:account,issuer});
 };
+
+export const logout = async(payload,user, { action=LogoutEnum.DEVICE })=>{
+    switch (action) {
+        case LogoutEnum.ALL:
+            user.changeCredentialsTime = new Date()
+            await user.save()
+            await del({key: await keys({prefix: userRevokeBaseTokenKey({userId:payload.sub})})})
+            break;
+    
+        default:
+            return await createRevokeToken({payload})
+            break;
+    }
+    
+}

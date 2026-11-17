@@ -7,6 +7,8 @@ import express from 'express'
 import cors from 'cors'
 // import { client } from './DB/redis.connection.js'
 import { set, get, exists,update, keys, del } from './common/services/index.js'
+import { sendEmail } from './common/utils/index.js'
+import { resolve } from 'node:path'
 const app = express()
 
 app.use(cors(), express.json())
@@ -17,12 +19,12 @@ await bootStrapDB(app)
 // client.set("name", "Ahmed", {EX:25})
 
 
-await set({key:"userName",value:"Mohamed", ttl:50})
-await set({key:"userGender",value:{type:"male"}})
+// await set({key:"userName",value:"Mohamed", ttl:50})
+// await set({key:"userGender",value:{type:"male"}})
 
-await del({key:await keys({prefix:'user'}) })
+// await del({key:await keys({prefix:'user'}) })
 
-console.log(await keys({prefix:'user'}));
+// console.log(await keys({prefix:'user'}));
 
 
 
@@ -48,5 +50,18 @@ const cipher = await encryption("Hello")
 const text  = await decryption(cipher)
 
 
-// public | private  asymmetric
-// common key  symmetric
+// await sendEmail({subject:'Test',
+//     to:'mohamedhagras14@gmail.com',
+//     html:`<h1>Hi Hagras</h1>`,
+//     attachments:[{
+//         filename:'test.jpg',
+//         contentType:'image/jpeg',
+//         path:`${resolve('./test.jpg')}`
+//     },{
+//         filename:'test.txt',
+//         contentType:'txt/plain',
+//         content:`lol lol lol `
+//     }
+
+// ]
+// })

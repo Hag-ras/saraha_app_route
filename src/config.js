@@ -8,6 +8,11 @@ config({path: resolve(`.env.${process.env.NODE_ENV?? 'development'}`)})
 const env = process.env
 export const PORT = parseInt(env.PORT?? 3000)
 
+export const APP_EMAIL = env.APP_EMAIL
+export const APP_PASSWORD = env.APP_PASSWORD
+export const APPLICATION_NAME = env.APPLICATION_NAME
+
+
 export const DB_URI = env.DB_URI
 export const SALT = parseInt(env.SALT?? 12)
 export const ENC_KEY = env.ENC_KEY

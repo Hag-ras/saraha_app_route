@@ -9,6 +9,8 @@ import { UserModel } from "../../DB/model/user.model.js";
 import { ProviderEnum } from "../../common/enum/user.enum.js";
 import { LogoutEnum } from "../../common/enum/security.enum.js";
 import { del, keys } from "../../common/services/index.js";
+import { emailEvent } from "../../common/utils/email/event.email.js";
+import { EmailSubjectEnum } from "../../common/enum/email.enum.js";
 
 
 // payload: {
@@ -98,6 +100,10 @@ export const signup = async (payload = {}) => {
         },
         model: UserModel
     });
+    emailEvent.emit('sendEmail', {recipients: {to:email},
+                                  subject:EmailSubjectEnum.CONFIRM_EMAIL,
+                                  data:{name, code:856854}
+    })
 
     return user;
 };
@@ -126,7 +132,6 @@ export const login = async (payload = {},issuer) => {
             console.error("Failed to decrypt phone:", err.message);
         }
     }
-
     return await createLoginCredintials({user:account,issuer});
 };
 

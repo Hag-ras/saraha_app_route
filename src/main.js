@@ -12,6 +12,7 @@ import { resolve } from 'node:path'
 const app = express()
 
 app.use(cors(), express.json())
+app.use('/assets', express.static('./assets'))
 
 await bootStrapDB(app)
 

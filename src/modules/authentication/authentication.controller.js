@@ -1,5 +1,5 @@
 import {Router} from 'express'
-import { signup, login, signupWithGmail, logout, confirmEmail, resendConfirmEmail } from './authentication.service.js'
+import { signup, login, signupWithGmail, logout, confirmEmail, resendConfirmEmail, requestForgotPasswordCode, resetForgotPassword, verifyForgotPasswordCode } from './authentication.service.js'
 import { successResponse } from '../../common/utils/succuess.response.js'
 import * as validators from './authentication.validation.js'
 import { BadRequestException } from '../../common/exceptions/error.exception.js'
@@ -16,13 +16,29 @@ router.post('/signup',validation(validators.signup), async (req, res, next)=>{
 })
 router.patch('/confirm-email',validation(validators.confirmEmail), async (req, res, next)=>{
 
-    const data = await confirmEmail(req.validate.body)
+    const data = await confirmEmail(req.body)
     return successResponse({res,status:200,message:"account confirmed successfully!",data})
 })
 router.patch('/resend-confirm-email',validation(validators.resendConfirmEmail), async (req, res, next)=>{
 
     const data = await resendConfirmEmail(req.validate.body)
-    return successResponse({res,status:200,message:"account confirmed successfully!",data})
+    return successResponse({res,status:200,message:"Confirm-email code sent successfully!",data})
+})
+router.post('/request-forgot-password-code',validation(validators.requestForgotPassword), async (req, res, next)=>{
+
+    const data = await requestForgotPasswordCode(req.validate.body)
+    return successResponse({res,status:201,message:"Forgot-password code sent successfully!",data})
+})
+router.post('/verify-forgot-password-code',validation(validators.confirmEmail), async (req, res, next)=>{
+
+    const data = await verifyForgotPasswordCode(req.body)
+    return successResponse({res,status:200,message:"Forgot-password code verified successfully!",data})
+})
+
+router.patch('/reset-forgot-password',validation(validators.resetForgotPassword), async (req, res, next)=>{
+
+    const data = await resetForgotPassword(req.validate.body)
+    return successResponse({res,status:201,message:"Password reset successfully!",data})
 })
 router.post('/signup-with-gmail', async (req, res, next)=>{
     const {status,data} = await signupWithGmail(req.body,`${req.protocol}://${req.host}` )

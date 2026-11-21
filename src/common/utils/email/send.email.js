@@ -2,6 +2,13 @@ import nodemailer from "nodemailer";
 import { APP_EMAIL, APP_PASSWORD, APPLICATION_NAME } from "../../../config.js";
 import { BadRequestException } from "../../exceptions/error.exception.js";
 
+export const UserEmailKey = ({email,subject})=>{
+    return `User::${email}::${subject}::OTP`
+}
+export const UserEmailTrialsKey = ({email,subject})=>{
+    return `${UserEmailKey({email,subject})}::Trials`
+}
+
 const transporter = nodemailer.createTransport({
     service:'gmail',
     auth: {

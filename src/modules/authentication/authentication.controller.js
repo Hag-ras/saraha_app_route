@@ -1,5 +1,5 @@
 import {Router} from 'express'
-import { signup, login, signupWithGmail, logout } from './authentication.service.js'
+import { signup, login, signupWithGmail, logout, confirmEmail, resendConfirmEmail } from './authentication.service.js'
 import { successResponse } from '../../common/utils/succuess.response.js'
 import * as validators from './authentication.validation.js'
 import { BadRequestException } from '../../common/exceptions/error.exception.js'
@@ -9,11 +9,20 @@ import { auth } from 'google-auth-library'
 import { authentication } from '../../middleware/authentication.middleware.js'
 
 const router = Router()
-
 router.post('/signup',validation(validators.signup), async (req, res, next)=>{
 
     const data = await signup(req.validate.body)
     return successResponse({res,status:201,message:"account created successfully!",data})
+})
+router.patch('/confirm-email',validation(validators.confirmEmail), async (req, res, next)=>{
+
+    const data = await confirmEmail(req.validate.body)
+    return successResponse({res,status:200,message:"account confirmed successfully!",data})
+})
+router.patch('/resend-confirm-email',validation(validators.resendConfirmEmail), async (req, res, next)=>{
+
+    const data = await resendConfirmEmail(req.validate.body)
+    return successResponse({res,status:200,message:"account confirmed successfully!",data})
 })
 router.post('/signup-with-gmail', async (req, res, next)=>{
     const {status,data} = await signupWithGmail(req.body,`${req.protocol}://${req.host}` )

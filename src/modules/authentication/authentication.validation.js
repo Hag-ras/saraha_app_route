@@ -1,4 +1,4 @@
-import { z} from 'zod'
+import { email, z} from 'zod'
 import { generalValidationFeilds } from '../../common/utils/validation.js'
 
 export const loginSchema = (lang) => z.object({
@@ -10,11 +10,17 @@ export const login = (lang) => z.object({
     body: loginSchema(lang),
     query: z.strictObject({
         lang: z.enum(['ar','en']).default("ar"),
-        // darkMood:z.coerce.boolean()
-        // darkMood:z.stringbool({
-        //     truthy:["true","1","yes"],
-        //     falsy:["false","0","no"]
-        // })
+    })
+})
+export const confirmEmail = (lang) => z.object({
+    body: z.strictObject({
+        email: generalValidationFeilds.email(lang),
+        otp: generalValidationFeilds.otp(lang)
+    })
+})
+export const resendConfirmEmail = (lang) => z.object({
+    body: z.strictObject({
+        email: generalValidationFeilds.email(lang)
     })
 })
 

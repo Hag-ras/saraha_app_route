@@ -9,6 +9,9 @@ export const ErrorResponse = ({ message = "Error", status = 400, extra = undefin
 export const BadRequestException = ({ message = "BadRequestException", extra = undefined } = {}) => {
     return ErrorResponse({ message, status: 400, extra })
 }
+export const TooManyRequestsException = ({ message = "Too Many Requests Exception", extra = undefined } = {}) => {
+    return ErrorResponse({ message, status: 429, extra })
+}
 export const ConflictException = ({ message = "ConflictException", extra = undefined } = {}) => {
     return ErrorResponse({ message, status: 409, extra })
 }

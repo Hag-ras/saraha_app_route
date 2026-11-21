@@ -50,6 +50,7 @@ const matchField = ({original, copy, data, ctx,lang})=>{
 
 export const generalValidationFeilds = {
     email: (lang) => z.email({ message: getValidationMessage(lang, 102) }),
+    otp:(lang) => z.string().regex(/^\d{6}$/,{error:"Invalid code"}),
     password: (lang) => z.string({ message: getValidationMessage(lang, 105) })
         .min(8, { message: getValidationMessage(lang, 103) })
         .max(16, { message: getValidationMessage(lang, 104) }),

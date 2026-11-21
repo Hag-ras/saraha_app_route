@@ -1,16 +1,14 @@
-import { BadRequestException, ConflictException, NotFoundException } from "../../common/exceptions/error.exception.js";
+import { BadRequestException, ConflictException, NotFoundException, TooManyRequestsException } from "../../common/exceptions/error.exception.js";
 import { findOne,create } from "../../common/repository/index.js";
-import { decryption, encryption } from "../../common/security/encryption.security.js";
-import { compare, hash } from "../../common/security/hash.security.js";
+import { decryption, encryption, compare, hash } from "../../common/security/index.js";
 import { createLoginCredintials, createRevokeToken, userRevokeBaseTokenKey } from "../../common/security/token.security.js";
 import { WEB_CLIENT_IDS } from "../../config.js";
 import {OAuth2Client} from 'google-auth-library'
 import { UserModel } from "../../DB/model/user.model.js";
-import { ProviderEnum } from "../../common/enum/user.enum.js";
-import { LogoutEnum } from "../../common/enum/security.enum.js";
-import { del, keys } from "../../common/services/index.js";
-import { emailEvent } from "../../common/utils/email/event.email.js";
-import { EmailSubjectEnum } from "../../common/enum/email.enum.js";
+import { del, get, keys, set, ttl, incrBy } from "../../common/services/index.js";
+import { EmailSubjectEnum ,ProviderEnum, LogoutEnum} from "../../common/enum/index.js";
+import { createOTP, emailEvent, UserEmailKey, UserEmailTrialsKey } from "../../common/utils/index.js";
+import { date } from "zod";
 
 
 // payload: {
@@ -43,6 +41,32 @@ async function verifyGoogleAccount(idToken) {
 
   return payload
 }
+
+const sendEmailOTP = async({email,subject,data={},expiresIn=120, maxTrials=3, blockSeconds = 300}={})=>{
+    const existingOTP_TTL = await ttl({key:UserEmailKey({email, subject:EmailSubjectEnum.CONFIRM_EMAIL})})
+    if (existingOTP_TTL>0){
+        throw BadRequestException({message:`Sorry, We can't create a new OTP as your existing one is still valid!
+            Please try again after ${existingOTP_TTL} seconds`})
+    }
+    const oldTrials = await get({key:UserEmailTrialsKey({email,subject:EmailSubjectEnum.CONFIRM_EMAIL})})?? 0
+    if (oldTrials >= maxTrials){
+        throw TooManyRequestsException({message:`You have exceed the maximum number of trials`})
+    }
+    const code = createOTP()
+    await set({
+        key:UserEmailKey({email, subject:EmailSubjectEnum.CONFIRM_EMAIL}),
+        value: await hash(code.toString()),
+        ttl:120
+    })
+    await incrBy({key:UserEmailTrialsKey({email,subject:EmailSubjectEnum.CONFIRM_EMAIL})})
+    const currentTrials = await get({key:UserEmailTrialsKey({email,subject:EmailSubjectEnum.CONFIRM_EMAIL})})
+    if (currentTrials == 3 ){
+        await expiresIn({key:UserEmailTrialsKey({email,subject:EmailSubjectEnum.CONFIRM_EMAIL}),ttl:blockSeconds})}    
+    emailEvent.emit('sendEmail', {recipients: {to:email},
+                                  subject,
+                                  data:{...data ,code}
+    })
+} 
 
 export const loginWithGmail = async (account,issuer) => {
     return await createLoginCredintials({user:account,issuer});
@@ -100,12 +124,69 @@ export const signup = async (payload = {}) => {
         },
         model: UserModel
     });
-    emailEvent.emit('sendEmail', {recipients: {to:email},
-                                  subject:EmailSubjectEnum.CONFIRM_EMAIL,
-                                  data:{name, code:856854}
+    await sendEmailOTP({
+        email,
+        subject:EmailSubjectEnum.CONFIRM_EMAIL,
+        data:{name}
+    })
+    return user;
+};
+export const confirmEmail = async (payload = {}) => {
+    const { otp, email } = payload;
+
+    if (!otp|| !email) {
+        throw new Error("Missing required confirm-email fields", { cause: { status: 400 } });
+    }
+
+    const account = await findOne({
+        model: UserModel,
+        filter: { email, provider:ProviderEnum.SYSTEM, confirmEmail : {$exists: false} },
+    });
+
+    if (!account) throw NotFoundException(`Invalid account`);
+    const hashedOTP = await get({
+        key: UserEmailKey({
+            email,
+            subject: EmailSubjectEnum.CONFIRM_EMAIL
+        })
     })
 
-    return user;
+    if( !hashedOTP || !(await compare(otp,hashedOTP))){
+        throw BadRequestException('Invalid OTP')
+    }
+
+    account.confirmEmail = new Date()
+    await account.save()
+    await del({key: await keys({prefix:UserEmailKey({
+            email,
+            subject: EmailSubjectEnum.CONFIRM_EMAIL
+        })})})
+    return
+    
+};
+export const resendConfirmEmail = async ({email}) => {
+
+    if (!email) {
+        throw new Error("Missing required confirm-email fields", { cause: { status: 400 } });
+    }
+
+    const account = await findOne({
+        model: UserModel,
+        filter: { email, provider:ProviderEnum.SYSTEM, confirmEmail : {$exists: false} },
+    });
+
+    if (!account) throw NotFoundException(`Invalid account`);
+    // const hashedOTP = await get({
+    //     key: UserEmailKey({
+    //         email,
+    //         subject: EmailSubjectEnum.CONFIRM_EMAIL
+    //     })
+    // })
+    await sendEmailOTP({email,
+        subject: EmailSubjectEnum.CONFIRM_EMAIL,
+        data: {name:account.name}
+    })
+    return
 };
 
 export const login = async (payload = {},issuer) => {

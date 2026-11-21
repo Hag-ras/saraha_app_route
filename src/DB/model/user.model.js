@@ -9,7 +9,9 @@ export const userSchema = new mongoose.Schema({
     email:{
         type:String,
         unique:true,
-        required:true
+        required:true,
+        lowercase:true,
+        trim:true
     },
     password:{
         type:String,
@@ -54,7 +56,7 @@ export const userSchema = new mongoose.Schema({
     strict:true,
     strictQuery:true,
     collection:"users",
-    optimisticConcurrency:true
+    optimisticConcurrency:true,
 })
 
 export const UserModel = mongoose.models.User || mongoose.model("User",userSchema)

@@ -14,6 +14,7 @@ router.post('/signup',validation(validators.signup), async (req, res, next)=>{
     const data = await signup(req.validate.body)
     return successResponse({res,status:201,message:"account created successfully!",data})
 })
+
 router.patch('/confirm-email',validation(validators.confirmEmail), async (req, res, next)=>{
 
     const data = await confirmEmail(req.body)

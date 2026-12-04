@@ -63,7 +63,7 @@ export const processFiles = async({files=[], validation=[], customPath='general'
             const finalPath = `assets/${customPath}/${randomUUID()}.${file.ext}`
             await writeFile(resolve(`./${finalPath}`), file.buffer)
             written.push(finalPath)
-            file.finalPath = finalPath
+            file.path = finalPath
         }
     } catch (error) {
         await Promise.allSettled(written.map(path => unlink(resolve(`./${path}`))))

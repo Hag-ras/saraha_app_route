@@ -29,11 +29,6 @@ await bootStrapDB(app)
 
 
 
-
-
-
-
-
 app.use("/auth",authenticationController)
 app.use('/message',messageController)
 app.use('/user',userController)

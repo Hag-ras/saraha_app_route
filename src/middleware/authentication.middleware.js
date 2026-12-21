@@ -2,6 +2,14 @@ import { tokenTypeEnum } from "../common/enum/token.enum.js"
 import { ForbiddenException, UnauthorizedException } from "../common/exceptions/error.exception.js"
 import { authBasic, decodeToken } from "../common/security/token.security.js"
 
+export const bearerAuth = async({req, tokenType = tokenTypeEnum.ACCESS}={})=>{
+        const [key, credential] = req.headers['authorization'].split(' ')
+        const {user, payload} = await decodeToken({authorization:credential, tokenType})
+        req.user = user
+        req.payload = payload
+
+}
+
 export const authentication = (tokenType= tokenTypeEnum.ACCESS)=>{
     return async(req,res,next)=>{
         const {authorization} = req.headers
@@ -16,10 +24,8 @@ export const authentication = (tokenType= tokenTypeEnum.ACCESS)=>{
                 req.user = await authBasic({email, password})
                 break;
             case "Bearer":
-                const {user, payload} = await decodeToken({authorization:credential, tokenType})
-                req.user = user
-                req.payload = payload
-                console.log("user and payload:",{user , payload});
+                await bearerAuth({req, tokenType})
+                console.log("user and payload:",{user:req.user , payload:req.payload});
                 
                 break;
             default:

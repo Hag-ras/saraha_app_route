@@ -9,9 +9,10 @@ import cors from 'cors'
 import { set, get, exists,update, keys, del } from './common/services/index.js'
 import { sendEmail } from './common/utils/index.js'
 import { resolve } from 'node:path'
+import helmet from 'helmet'
 const app = express()
 
-app.use(cors(), express.json())
+app.use(helmet(),cors(), express.json())
 app.use('/assets', express.static('./assets'))
 
 await bootStrapDB(app)

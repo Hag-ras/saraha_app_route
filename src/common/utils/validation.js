@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { GenderEnum, languageEnum } from '../enum/user.enum.js'
+import mongoose from 'mongoose'
 
 const validationMessages = {
     102: {
@@ -57,5 +58,18 @@ export const generalValidationFeilds = {
     name: (lang) => z.string({ message: getValidationMessage(lang, 105) }),
     phone: (lang) => z.e164({ message: getValidationMessage(lang, 106) }),
     gender: (lang) => z.enum(GenderEnum, { message: getValidationMessage(lang, 107) }),
+    id: (lang )=> z.string().refine((id)=> mongoose.Types.ObjectId.isValid(id),{message: "Invalid format!"}),
+    content: (lang )=> z.string().min(2).max(50000),
+    file: (lang)=> z.strictObject({
+            fieldname: z.string(),
+            originalname: z.string(),
+            encoding: z.string(),
+            mimetype: z.string(),
+            buffer: z.instanceof(Buffer),
+            size: z.number(),
+            ext: z.string(),
+            path: z.string()
+
+    }),
     matchField,
 }

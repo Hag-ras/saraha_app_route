@@ -8,10 +8,8 @@ export const client = createClient({
 export async function connectRedis() {
     try {
         await client.connect()
-        console.log(`Redis connected successfully!`);
         
     } catch (error) {
-        console.log(`Failed to connect Redis!`);
 
     }
     

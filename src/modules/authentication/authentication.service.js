@@ -8,7 +8,6 @@ import { UserModel } from "../../DB/model/user.model.js";
 import { del, get, keys, set, ttl, incrBy, expire } from "../../common/services/index.js";
 import { EmailSubjectEnum ,ProviderEnum, LogoutEnum} from "../../common/enum/index.js";
 import { createOTP, emailEvent, UserEmailKey, UserEmailTrialsKey } from "../../common/utils/index.js";
-import { date, prefault } from "zod";
 
 
 // payload: {
@@ -72,9 +71,7 @@ export const loginWithGmail = async (account,issuer) => {
     return await createLoginCredintials({user:account,issuer});
 };
 export const signupWithGmail = async ({ idToken } ,issuer) => {
-    console.log({idToken});
     const {name, email, picture} = await verifyGoogleAccount(idToken)
-    console.log({name, email, picture});
     const existAccount = await findOne({
         model:UserModel,
         filter:{ email }

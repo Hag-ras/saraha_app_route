@@ -1,4 +1,4 @@
-import { email, z} from 'zod'
+import { z } from 'zod'
 import { generalValidationFeilds } from '../../common/utils/validation.js'
 
 export const loginSchema = (lang) => z.object({

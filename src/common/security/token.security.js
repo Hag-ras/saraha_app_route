@@ -60,9 +60,7 @@ export const decodeToken = async(
 tokenType=tokenTypeEnum.ACCESS
 }={})=>{
     const decoded= await jwt.decode(authorization)
-    console.log(decoded)
     if(!decoded?.aud?.length){
-        console.log("empty");
         
         throw BadRequestException("Bad request")
     }
@@ -118,7 +116,6 @@ const jwtid = randomUUID()
             jwtid
         },
     })
-    console.log({accessSignature, refreshSignature})
 
     return {access_token, refresh_token}
 }

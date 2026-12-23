@@ -1,14 +1,12 @@
 import {Router} from 'express'
 import { signup, login, signupWithGmail, logout, confirmEmail, resendConfirmEmail, requestForgotPasswordCode, resetForgotPassword, verifyForgotPasswordCode } from './authentication.service.js'
-import { successResponse } from '../../common/utils/succuess.response.js'
+import { generateLimiter, successResponse } from '../../common/utils/index.js'
+import { del } from '../../common/services/index.js'
 import * as validators from './authentication.validation.js'
-import { BadRequestException } from '../../common/exceptions/error.exception.js'
 import { validation } from '../../middleware/validation.middleware.js'
-import { userSchema } from '../../DB/model/user.model.js'
-import { auth } from 'google-auth-library'
 import { authentication } from '../../middleware/authentication.middleware.js'
 
-const router = Router()
+const router = Router({caseSensitive:true, strict:true})
 router.post('/signup',validation(validators.signup), async (req, res, next)=>{
 
     const data = await signup(req.validate.body)
@@ -46,8 +44,10 @@ router.post('/signup-with-gmail', async (req, res, next)=>{
     return successResponse({res,status,message:"account created successfully!",data})
 })
 
-router.post('/login',validation(validators.login), async(req, res, next)=>{
+const loginLimiter = generateLimiter({limit:5, ttl:5, skipSuccessfulRequests:true})
+router.post('/login',loginLimiter,validation(validators.login), async(req, res, next)=>{
     const data = await login(req.validate.body,`${req.protocol}://${req.host}`)
+    await del({key:req.rateLimit.key})
 
     return res.status(200).json({message: "Done", data})
 })

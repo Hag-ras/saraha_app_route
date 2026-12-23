@@ -1,8 +1,8 @@
 import { unlink } from "node:fs/promises";
 import { resolve } from "node:path";
-import { isValidObjectId, model } from "mongoose";
+import { isValidObjectId } from "mongoose";
 import { BadRequestException, NotFoundException } from "../../common/exceptions/error.exception.js";
-import { create, deleteOne, find, findById, paginate } from "../../common/repository/base.repository.js";
+import { create, deleteOne, findById, paginate } from "../../common/repository/base.repository.js";
 import { MessageModel } from "../../DB/model/message.model.js";
 import { UserModel } from "../../DB/model/user.model.js";
 

@@ -5,14 +5,13 @@ import { globalErrorHandling } from './middleware/index.js'
 import { authenticationController, messageController, userController} from './modules/index.js'
 import express from 'express'
 import cors from 'cors'
-// import { client } from './DB/redis.connection.js'
-import { set, get, exists,update, keys, del } from './common/services/index.js'
-import { sendEmail } from './common/utils/index.js'
-import { resolve } from 'node:path'
 import helmet from 'helmet'
+import { generateLimiter } from './common/utils/index.js'
 const app = express()
 
-app.use(helmet(),cors(), express.json())
+app.set('trust proxy', true)
+const limiter = generateLimiter({limit:10})
+app.use(helmet(),cors(), limiter, express.json())
 app.use('/assets', express.static('./assets'))
 
 await bootStrapDB(app)
@@ -26,7 +25,6 @@ await bootStrapDB(app)
 
 // await del({key:await keys({prefix:'user'}) })
 
-// console.log(await keys({prefix:'user'}));
 
 
 

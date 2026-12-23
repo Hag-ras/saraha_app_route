@@ -6,7 +6,6 @@ export const encryption = async(plainText)=>{
     const cipherIv = crypto.createCipheriv('aes-256-cbc',ENC_KEY,iv)
     let cipherText = cipherIv.update(plainText,'utf-8','hex')
     cipherText += cipherIv.final('hex')
-    // console.log({iv,cipherIv,cipherText});
     
     return `${iv.toString('hex')}::${cipherText}`
 }
@@ -18,7 +17,6 @@ export const decryption = async(cipherText)=>{
     const decipherIv = crypto.createDecipheriv('aes-256-cbc',ENC_KEY,iv)
     let plainText = decipherIv.update(encryptedData,'hex', 'utf-8')
     plainText += decipherIv.final('utf-8')
-    // console.log({hexIV,iv,encryptedData, plainText});
 
     return plainText
     

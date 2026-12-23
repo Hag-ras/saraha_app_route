@@ -16,7 +16,6 @@ export const authentication = (tokenType= tokenTypeEnum.ACCESS)=>{
         if(!authorization) throw UnauthorizedException({message:'Unauthorized user'})
 
         const [key, credential] = authorization.split(' ')
-        console.log('key andd credintals', key,credential);
         
         switch (key) {
             case "Basic":
@@ -25,7 +24,6 @@ export const authentication = (tokenType= tokenTypeEnum.ACCESS)=>{
                 break;
             case "Bearer":
                 await bearerAuth({req, tokenType})
-                console.log("user and payload:",{user:req.user , payload:req.payload});
                 
                 break;
             default:

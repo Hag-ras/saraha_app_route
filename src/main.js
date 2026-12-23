@@ -7,11 +7,12 @@ import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import { generateLimiter } from './common/utils/index.js'
+import morgan from 'morgan'
 const app = express()
 
 app.set('trust proxy', true)
 const limiter = generateLimiter({limit:10})
-app.use(helmet(),cors(), limiter, express.json())
+app.use(helmet(),cors(),morgan("common"), limiter, express.json())
 app.use('/assets', express.static('./assets'))
 
 await bootStrapDB(app)
